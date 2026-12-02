@@ -69,7 +69,34 @@ pub mod transport;
 /// ```
 ///
 /// Option 2: Connecting to a remote Chrome service
-/// - see /examples/print_to_pdf.rs for a working example
+///
+/// Pass the full browser-level CDP WebSocket URL to [`Browser::connect`]. For a
+/// `wss://` endpoint trusted by the operating system, enable the
+/// `native-tls` Cargo feature.
+///
+/// ```toml
+/// headless_chrome = { version = "1.0.22", features = ["native-tls"] }
+/// ```
+///
+/// Set `BROWSER_CDP_URL` to the address supplied by the browser operator. The
+/// [Cloudbrowser connection guide](https://cloudbrowser.tv/docs/connections)
+/// shows how to obtain one such address. Store a credential-bearing URL in a
+/// secret store and pass it to the program through the environment.
+///
+/// ```no_run
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// use headless_chrome::Browser;
+///
+/// let endpoint = std::env::var("BROWSER_CDP_URL")?;
+/// let browser = Browser::connect(endpoint)
+///     .map_err(|_| std::io::Error::other("Could not connect to Chrome over CDP"))?;
+/// println!("{}", browser.get_version()?.product);
+/// # Ok(())
+/// # }
+/// ```
+///
+/// See [`examples/print_to_pdf.rs`](https://github.com/rust-headless-chrome/rust-headless-chrome/blob/main/examples/print_to_pdf.rs)
+/// for an example that opens a page after connecting.
 ///
 ///
 /// While the Chrome DevTools Protocol (CDTP) does define some methods in a
